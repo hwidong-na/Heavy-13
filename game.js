@@ -39,6 +39,7 @@
     log: $('log'),
     orderList: $('order-list'),
     orderNote: $('order-note'),
+    orderPass: $('order-pass'),
     playerList: $('player-list'),
     countWrap: $('count-wrap'),
     handbar: $('handbar'),
@@ -207,6 +208,7 @@
     if (!st.orderPlan || !st.orderPlan.length) {
       els.orderList.innerHTML = '<li class="order-row" style="grid-template-columns:1fr"><span class="nm" style="color:var(--muted-2);font-weight:600">아직 공개 전입니다. 모두 제출하면 순서가 정해집니다.</span></li>';
       els.orderNote.textContent = '';
+      if (els.orderPass) els.orderPass.hidden = true;
       return;
     }
     var curId = st.queue && st.queue[0];
@@ -234,6 +236,18 @@
       ? '남은 ' + st.queue.length + '명' + (st.passQueue.length ? ' (+패스 ' + st.passQueue.length + ')' : '')
       : '';
     els.orderList.innerHTML = html;
+    els.orderList.scrollTop = 0;
+
+    if (st.passQueue && st.passQueue.length) {
+      var later = st.passQueue.slice().reverse().map(function (id) {
+        var p2 = playerById(id);
+        return esc(p2 ? p2.name : id);
+      }).join(' → ');
+      els.orderPass.textContent = '패스한 사람은 맨 뒤에 이 순서로: ' + later;
+      els.orderPass.hidden = false;
+    } else {
+      els.orderPass.hidden = true;
+    }
   }
 
   function renderPlayers(st) {
