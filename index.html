@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#070b12">
+<title>무거운 13 · HEAVY 13</title>
+<meta name="description" content="7인 서바이벌 보드게임 무거운 13. 카드 1장과 칩 1개를 동시에 내고, 받침대 합이 13을 넘으면 바위를 벌점으로 떠안는다. 14라운드 뒤 벌점이 가장 적은 사람이 살아남는다.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230d1524'/%3E%3Ctext x='32' y='44' font-family='system-ui,sans-serif' font-size='30' font-weight='800' fill='%23ffd166' text-anchor='middle'%3E13%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo">13</span>
+      <div class="brand-text">
+        <h1>무거운 13</h1>
+        <p>HEAVY 13 · 7인 서바이벌</p>
+      </div>
+    </div>
+
+    <div class="hud">
+      <div class="hud-cell">
+        <span class="hud-k">라운드</span>
+        <strong id="hud-round">1<em>/14</em></strong>
+      </div>
+      <div class="hud-cell">
+        <span class="hud-k">세트</span>
+        <strong id="hud-set">1<em>/2</em></strong>
+      </div>
+      <div class="hud-cell">
+        <span class="hud-k">선 플레이어</span>
+        <strong id="hud-start">—</strong>
+      </div>
+      <div class="hud-cell">
+        <span class="hud-k">내 벌점</span>
+        <strong id="hud-pen" class="pen">0</strong>
+      </div>
+    </div>
+
+    <div class="top-actions">
+      <button class="btn ghost" id="btn-rules" type="button">규칙</button>
+      <button class="btn ghost" id="btn-restart" type="button">새 게임</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="board-panel">
+      <div class="phase-bar">
+        <span class="phase-badge" id="phase-badge">제출</span>
+        <p class="phase-text" id="phase-text">카드 1장과 칩 1개를 골라 제출하세요.</p>
+        <span class="set-chip" id="set-chip">세트 1</span>
+      </div>
+
+      <div class="pedestals" id="pedestals" aria-label="받침대"></div>
+
+      <div class="turn-card" id="turn-card"></div>
+
+      <div class="controls">
+        <label class="auto-toggle" title="AI 차례를 자동으로 넘깁니다">
+          <input type="checkbox" id="auto-next">
+          <span>자동 진행</span>
+        </label>
+        <button class="btn ghost warn" id="btn-pass" type="button" hidden>패스</button>
+        <button class="btn primary" id="btn-next" type="button">다음</button>
+      </div>
+
+      <div class="log" id="log" aria-live="polite"></div>
+    </section>
+
+    <aside class="sidebar">
+      <section class="panel" id="order-panel">
+        <h2 class="panel-title">배치 순서 <span class="panel-note" id="order-note"></span></h2>
+        <ol class="order-list" id="order-list"></ol>
+      </section>
+
+      <section class="panel" id="players-panel">
+        <h2 class="panel-title">참가자 <span class="panel-note">벌점 · 남은 패</span></h2>
+        <ul class="player-list" id="player-list"></ul>
+      </section>
+
+      <section class="panel" id="counting-panel">
+        <h2 class="panel-title">카운팅 <span class="panel-note">쓴 카드 · 남은 칩</span></h2>
+        <div class="count-wrap" id="count-wrap"></div>
+      </section>
+    </aside>
+  </main>
+
+  <footer class="handbar" id="handbar">
+    <div class="hand-head">
+      <span class="hand-title">내 손패</span>
+      <span class="hand-sub" id="hand-sub">카드와 칩을 하나씩 고르세요</span>
+    </div>
+    <div class="hand-body">
+      <div class="hand-cards" id="hand-cards"></div>
+      <div class="hand-chips" id="hand-chips"></div>
+      <button class="btn primary big" id="btn-submit" type="button" disabled>제출</button>
+    </div>
+  </footer>
+</div>
+
+<!-- 규칙 -->
+<div class="modal-backdrop" id="rules-modal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="rules-title">
+    <div class="modal-head">
+      <h2 id="rules-title">무거운 13 규칙</h2>
+      <button class="btn icon" data-close="rules-modal" type="button" aria-label="닫기">✕</button>
+    </div>
+    <div class="modal-body rules">
+      <p class="lead">7명이 14라운드 동안 바위를 쌓는다. 받침대 합이 <b>13 이상</b>이 되는 순간, 쌓여 있던 바위가 전부 벌점이 된다.</p>
+
+      <h3>기본 구성</h3>
+      <ul>
+        <li>받침대 3개 — <b class="c-r">빨강</b> · <b class="c-g">초록</b> · <b class="c-b">파랑</b>. 처음엔 비어 있다.</li>
+        <li>개인 지급품 7장/7개 — 바위 카드 <b>0~6</b> 7장, 칩 <b class="c-r">R</b>×2 · <b class="c-g">G</b>×2 · <b class="c-b">B</b>×2 · <b class="c-rainbow">레인보우</b>×1.</li>
+        <li><b>7라운드가 끝나면</b> 모두 새 카드·칩 1벌을 받는다. 받침대 위의 바위는 그대로 남는다.</li>
+      </ul>
+
+      <h3>한 라운드</h3>
+      <ol>
+        <li><b>동시 제출</b> — 모두 카드 1장 + 칩 1개를 낸다.</li>
+        <li><b>배치 순서</b> — ① 레인보우 칩이 먼저(높은 숫자 우선, 같으면 선부터 시계방향) ② 그다음 일반 색칩(역시 높은 숫자 우선, 같으면 선부터 시계방향).</li>
+        <li><b>배치</b> — 색칩은 그 색 받침대에, 레인보우 칩은 자기 차례에 세 받침대 중 하나를 골라 놓는다.</li>
+        <li><b>패스</b> — 자기 차례에 라운드당 1회 패스할 수 있다. 패스한 사람은 모든 일반 배치가 끝난 뒤 <b>패스한 순서의 역순</b>으로 놓인다. 한 번 패스하면 다시 패스할 수 없다.</li>
+      </ol>
+
+      <h3>붕괴</h3>
+      <p>바위를 올려 받침대 합이 <b>13 이상</b>이 되면, 원래 있던 바위를 <b>바위 개수만큼</b> 벌점으로 수거한다. <b>0 카드도 개수로 센다.</b> 방금 올린 바위 1개는 빈 받침대에 홀로 남는다.</p>
+
+      <h3>다음 라운드 선</h3>
+      <p>그 라운드에서 <b>마지막으로 벌점을 받은 사람</b>이 다음 라운드의 선 플레이어(★)가 된다. 벌점이 없었다면 선이 유지된다.</p>
+
+      <h3>최종 순위</h3>
+      <ul>
+        <li>벌점이 <b>적을수록</b> 상위.</li>
+        <li>동점이면 <b>더 최근에 벌점을 받은 사람이 하위</b> — 벌점 0인 사람이 최우선.</li>
+        <li><b>1위(공동 1위 포함) 우승</b>, <b>6·7위 탈락</b>.</li>
+      </ul>
+
+      <h3>이 화면 쓰는 법</h3>
+      <ul>
+        <li>제출 → 공개(순서표) → 한 명씩 배치 순으로 진행된다. <b>다음</b>을 누르거나 <b>자동 진행</b>을 켜면 된다.</li>
+        <li>오른쪽 <b>카운팅</b> 패널에서 모두가 쓴 카드와 남은 칩을 볼 수 있다.</li>
+        <li>내 차례에는 받침대를 눌러 바위를 올리거나 <b>패스</b>를 누른다.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- 최종 결과 -->
+<div class="modal-backdrop" id="end-modal" hidden>
+  <div class="modal wide" role="dialog" aria-modal="true" aria-labelledby="end-title">
+    <div class="modal-head">
+      <h2 id="end-title">최종 순위</h2>
+      <button class="btn icon" data-close="end-modal" type="button" aria-label="닫기">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="end-hero" id="end-hero"></div>
+      <table class="end-table" id="end-table"></table>
+      <div class="modal-actions">
+        <button class="btn primary" id="btn-again" type="button">새 게임 시작</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="engine.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
