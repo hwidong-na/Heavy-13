@@ -12,6 +12,8 @@
 
 ## 바로 플레이
 
+**온라인** — <https://hwidong-na.github.io/Heavy-13/> (폰·PC 브라우저에서 바로)
+
 ```bash
 # 1) 파일을 그대로 열기
 open index.html          # macOS
