@@ -264,6 +264,8 @@ button { font-family: inherit; }
 .ped-stack:empty::before,
 .ped-stack.empty::before {
   content: "비어 있음";
+  align-self: center;
+  width: min(100%, 160px);
   color: var(--muted-2);
   font-size: 12px;
   font-weight: 700;
@@ -278,7 +280,9 @@ button { font-family: inherit; }
 .rock {
   position: relative;
   flex: none;
-  height: 34px;
+  align-self: center;
+  width: min(100%, 140px);
+  height: 32px;
   display: grid;
   place-items: center;
   border-radius: 10px;
@@ -916,4 +920,13 @@ button { font-family: inherit; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; }
+}
+
+/* 데스크톱: 보드가 화면 높이를 채워 빈 공간을 줄인다 */
+@media (min-width: 941px) {
+  .layout { align-items: stretch; }
+  .board-panel { min-height: 620px; }
+  .pedestals { flex: 1 1 auto; }
+  .pedestal { min-height: 0; }
+  .ped-stack { min-height: 180px; }
 }
