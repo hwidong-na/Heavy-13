@@ -496,13 +496,7 @@ button { font-family: inherit; }
   display: flex;
   flex-direction: column;
   gap: 14px;
-  position: sticky;
-  top: 86px;
-  max-height: calc(100dvh - 104px);
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  scrollbar-width: thin;
-  padding-right: 2px;
+  position: static;
 }
 
 .panel {
@@ -597,54 +591,11 @@ button { font-family: inherit; }
 .order-row.now .state { color: var(--gold); }
 .order-row.pass .state { color: #ffb3a3; }
 
-/* 참가자 */
+/* 참가자 · 카운팅 표 */
 
-.player-list { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 5px; }
+.panel-table-wrap { max-height: 330px; overflow-y: auto; scrollbar-width: thin; }
 
-.player-row {
-  display: grid;
-  grid-template-columns: 16px minmax(0, 1fr) auto auto auto;
-  align-items: center;
-  gap: 8px;
-  padding: 7px 9px;
-  border-radius: 10px;
-  background: rgba(15, 24, 38, .7);
-  border: 1px solid transparent;
-  font-size: 12.5px;
-}
-
-.player-row .seat { font-size: 10px; color: var(--muted-2); font-weight: 800; text-align: center; }
-.player-row .nm { font-weight: 700; display: flex; align-items: center; gap: 5px; overflow: hidden; }
-.player-row .nm .me-badge {
-  font-size: 9.5px;
-  padding: 0 5px;
-  border-radius: 5px;
-  background: rgba(255, 209, 102, .18);
-  color: var(--gold);
-  font-weight: 900;
-}
-.player-row .star { color: var(--gold); font-size: 11px; }
-.player-row .chips-left { display: flex; gap: 3px; align-items: center; }
-.player-row .chips-left span {
-  display: inline-flex; align-items: center; gap: 2px;
-  font-size: 10px; font-weight: 800; color: var(--muted);
-}
-.player-row .chips-left i { width: 7px; height: 7px; border-radius: 50%; background: var(--c); }
-.player-row .cards-left { font-size: 10.5px; color: var(--muted); font-weight: 700; }
-.player-row .pen-badge {
-  min-width: 24px;
-  text-align: center;
-  font-weight: 900;
-  font-size: 12.5px;
-  color: #cfe0f7;
-}
-.player-row .pen-badge.hot { color: var(--danger); }
-.player-row.now { border-color: rgba(255, 209, 102, .5); background: rgba(255, 209, 102, .07); }
-.player-row.me-row { background: rgba(90, 169, 255, .07); }
-
-/* 카운팅 */
-
-.count-wrap { max-height: 232px; overflow-y: auto; scrollbar-width: thin; }
+.count-wrap { max-height: 330px; overflow-y: auto; scrollbar-width: thin; }
 .count-table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
 .count-table th {
   text-align: left;
@@ -653,9 +604,35 @@ button { font-family: inherit; }
   color: var(--muted-2);
   font-weight: 800;
   padding: 0 4px 6px;
+  white-space: nowrap;
 }
-.count-table td { padding: 4px 4px; border-top: 1px solid var(--line-soft); vertical-align: middle; }
-.count-table td.nm { font-weight: 700; white-space: nowrap; font-size: 11.5px; }
+.count-table th.num, .count-table th.ch { text-align: center; }
+.count-table td { padding: 5px 4px; border-top: 1px solid var(--line-soft); vertical-align: middle; }
+.count-table td.nm { font-weight: 700; white-space: nowrap; font-size: 11.5px; display: flex; align-items: center; gap: 4px; }
+.count-table td.pen { font-weight: 900; text-align: center; color: #cfe0f7; width: 34px; }
+.count-table td.pen.hot { color: var(--danger); }
+.count-table tr.now td { background: rgba(255, 209, 102, .08); }
+.count-table tr.me-row td { background: rgba(90, 169, 255, .07); }
+.count-table tr.now td:first-child { box-shadow: inset 2px 0 0 var(--gold); }
+
+.star { color: var(--gold); font-size: 10px; }
+.me-badge {
+  font-size: 9.5px;
+  padding: 0 5px;
+  border-radius: 5px;
+  background: rgba(255, 209, 102, .18);
+  color: var(--gold);
+  font-weight: 900;
+}
+.pass-tag {
+  font-size: 9px;
+  padding: 0 5px;
+  border-radius: 5px;
+  background: rgba(255, 123, 84, .16);
+  color: #ffb3a3;
+  font-weight: 800;
+}
+
 .pips { display: flex; gap: 2px; }
 .pips span {
   width: 15px; height: 17px;
@@ -667,7 +644,7 @@ button { font-family: inherit; }
   color: #dbe6f7;
 }
 .pips span.used { background: transparent; color: #3b4a63; text-decoration: line-through; }
-.mini-chips { display: flex; gap: 3px; white-space: nowrap; }
+.mini-chips { display: flex; gap: 3px; white-space: nowrap; justify-content: center; }
 .mini-chips b { font-size: 10px; color: var(--muted); font-weight: 800; display: inline-flex; align-items: center; gap: 2px; }
 .mini-chips b i { width: 6px; height: 6px; border-radius: 50%; background: var(--c); }
 
@@ -880,13 +857,11 @@ button { font-family: inherit; }
 
 @media (max-width: 1080px) {
   .layout { grid-template-columns: minmax(0, 1fr) 312px; }
-  .sidebar { top: 80px; }
 }
 
 @media (max-width: 940px) {
   .app { padding: 0 14px 20px; }
   .layout { grid-template-columns: 1fr; }
-  .sidebar { position: static; max-height: none; overflow: visible; }
   .sidebar { display: grid; grid-template-columns: 1fr 1fr; align-items: start; }
   #counting-panel { grid-column: 1 / -1; }
   .topbar { flex-wrap: wrap; gap: 12px; }
@@ -938,11 +913,27 @@ button { font-family: inherit; }
   *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; }
 }
 
-/* 데스크톱: 보드가 화면 높이를 채워 빈 공간을 줄인다 */
+/* 데스크톱: 보드가 화면 높이에 맞춰 커지되 화면을 넘지 않는다 */
 @media (min-width: 941px) {
   .layout { align-items: stretch; }
-  .board-panel { min-height: 620px; }
-  .pedestals { flex: 1 1 auto; }
+  .board-panel { min-height: 560px; max-height: calc(100dvh - 176px); }
+  .pedestals { flex: 1 1 auto; min-height: 180px; }
   .pedestal { min-height: 0; }
-  .ped-stack { min-height: 180px; }
+  .ped-stack { min-height: 120px; }
+}
+
+/* 낮은 화면(노트북 720p 등): 보드가 한 화면에 들어오도록 압축 */
+@media (min-width: 941px) and (max-height: 840px) {
+  .topbar { padding: 10px 0 9px; }
+  .logo { width: 40px; height: 40px; font-size: 17px; }
+  .brand-text h1 { font-size: 18px; }
+  .layout { padding-top: 12px; gap: 14px; }
+  .board-panel { min-height: 420px; gap: 10px; }
+  .ped-stack { min-height: 90px; }
+  .log { max-height: 88px; }
+  .handbar { padding: 9px 14px 11px; margin-top: 12px; }
+  .hand-head { margin-bottom: 6px; }
+  .card-btn { width: 42px; height: 48px; font-size: 17px; }
+  .chip-btn { height: 48px; min-width: 50px; }
+  .btn.big { padding: 10px 20px; font-size: 14px; }
 }

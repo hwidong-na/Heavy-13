@@ -40,9 +40,9 @@ function assert(cond, msg) { if (!cond) { console.log('  ❌ ' + msg); process.e
   assert(doc.querySelectorAll('.card-btn').length === 7, '손패 카드 0~6 일곱 장이 그려진다');
   assert(doc.querySelectorAll('.chip-btn').length === 4, '칩 버튼 4종이 그려진다');
   assert($('btn-submit').disabled === true, '선택 전에는 제출 버튼이 잠겨 있다');
-  assert(doc.querySelectorAll('#player-list .player-row').length === 7, '참가자 7명이 보인다');
+  assert(doc.querySelectorAll('#player-table tbody tr').length === 7, '참가자 7명이 표에 보인다');
   assert(/1\s*\/\s*14/.test($('hud-round').textContent.replace(/\s+/g, '')), 'HUD 라운드 1/14');
-  assert(doc.querySelectorAll('.count-table tbody tr').length === 7, '카운팅 표 7행');
+  assert(doc.querySelectorAll('#player-table thead th').length === 4, '카운팅 표 머리글 4칸');
 
   const game = window.__heavy13.game;
 

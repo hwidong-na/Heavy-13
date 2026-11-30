@@ -40,8 +40,7 @@
     orderList: $('order-list'),
     orderNote: $('order-note'),
     orderPass: $('order-pass'),
-    playerList: $('player-list'),
-    countWrap: $('count-wrap'),
+    playerTable: $('player-table'),
     handbar: $('handbar'),
     handSub: $('hand-sub'),
     handCards: $('hand-cards'),
@@ -87,7 +86,6 @@
     renderTurn(st);
     renderOrder(st);
     renderPlayers(st);
-    renderCounting(st);
     renderHand(st);
     renderControls(st);
     renderLog(st);
@@ -252,46 +250,40 @@
 
   function renderPlayers(st) {
     var curId = st.phase === 'place' ? st.queue[0] : null;
-    var html = st.players.map(function (p) {
+    var html = '<thead><tr><th>참가자</th><th class="num">벌점</th><th>쓴 카드</th><th class="ch">칩</th></tr></thead><tbody>';
+
+    st.players.forEach(function (p) {
       var isMe = p.id === 'me';
       var isStart = p.id === st.startPlayer;
       var isNow = p.id === curId;
-      var chips = ['R', 'G', 'B', 'RAINBOW'].map(function (k) {
-        var c = k === 'RAINBOW' ? 'conic-gradient(#ff5d73,#ffd166,#3ddc97,#5aa9ff,#ff5d73)' : ({ R: 'var(--r)', G: 'var(--g)', B: 'var(--b)' })[k];
-        return '<span title="' + CHIP_LABEL[k] + ' 칩"><i style="background:' + c + '"></i>' + p.chips[k] + '</span>';
-      }).join('');
 
-      return '<li class="player-row' + (isNow ? ' now' : '') + (isMe ? ' me-row' : '') + '">' +
-        '<span class="seat">' + (p.seat + 1) + '</span>' +
-        '<span class="nm">' + (isStart ? '<span class="star" title="선 플레이어">★</span>' : '') + esc(p.name) +
-        (isMe ? '<span class="me-badge">나</span>' : '') +
-        (st.passed[p.id] && st.phase === 'place' ? '<span class="state" style="font-size:9px;color:#ffb3a3">패스</span>' : '') +
-        '</span>' +
-        '<span class="cards-left" title="남은 카드">패 ' + p.cards.length + '</span>' +
-        '<span class="chips-left">' + chips + '</span>' +
-        '<span class="pen-badge' + (p.penalty > 0 ? ' hot' : '') + '" title="벌점">' + p.penalty + '</span>' +
-        '</li>';
-    }).join('');
-    els.playerList.innerHTML = html;
-  }
-
-  function renderCounting(st) {
-    var head = '<table class="count-table"><thead><tr><th>참가자</th><th>0~6 카드</th><th>남은 칩</th></tr></thead><tbody>';
-    var body = st.players.map(function (p) {
       var pips = '';
       for (var v = 0; v <= 6; v++) {
         var used = p.usedCards.indexOf(v) >= 0;
         pips += '<span class="' + (used ? 'used' : '') + '">' + v + '</span>';
       }
+
       var chips = ['R', 'G', 'B', 'RAINBOW'].map(function (k) {
-        var c = k === 'RAINBOW' ? 'conic-gradient(#ff5d73,#ffd166,#3ddc97,#5aa9ff,#ff5d73)' : ({ R: 'var(--r)', G: 'var(--g)', B: 'var(--b)' })[k];
+        var c = k === 'RAINBOW'
+          ? 'conic-gradient(#ff5d73,#ffd166,#3ddc97,#5aa9ff,#ff5d73)'
+          : ({ R: 'var(--r)', G: 'var(--g)', B: 'var(--b)' })[k];
         return '<b title="' + CHIP_LABEL[k] + ' 칩"><i style="background:' + c + '"></i>' + p.chips[k] + '</b>';
       }).join('');
-      return '<tr><td class="nm">' + (p.id === 'me' ? '★ ' : '') + esc(p.name) + '</td>' +
+
+      html += '<tr class="' + (isMe ? 'me-row ' : '') + (isNow ? 'now' : '') + '">' +
+        '<td class="nm">' +
+        (isStart ? '<span class="star" title="선 플레이어">★</span>' : '') +
+        '<span class="pn">' + esc(p.name) + '</span>' +
+        (isMe ? '<span class="me-badge">나</span>' : '') +
+        (st.passed[p.id] && st.phase === 'place' ? '<span class="pass-tag">패스</span>' : '') +
+        '</td>' +
+        '<td class="pen' + (p.penalty > 0 ? ' hot' : '') + '">' + p.penalty + '</td>' +
         '<td><div class="pips">' + pips + '</div></td>' +
-        '<td><div class="mini-chips">' + chips + '</div></td></tr>';
-    }).join('');
-    els.countWrap.innerHTML = head + body + '</tbody></table>';
+        '<td><div class="mini-chips">' + chips + '</div></td>' +
+        '</tr>';
+    });
+
+    els.playerTable.innerHTML = html + '</tbody>';
   }
 
   function renderHand(st) {
